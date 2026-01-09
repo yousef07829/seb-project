@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemini Browser - Safe Exam Mode</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- مكتبة html2canvas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+/* --- باقي CSS كما في كودك السابق --- */
+/* ...CSS بالكامل يبقى كما هو ... */
+</style>
+</head>
+<body>
+<!-- زر التقاط الشاشة -->
+<button class="floating-screenshot-btn" onclick="takeScreenshot()" title="التقاط الشاشة">📸</button>
+
+<!-- إشعار النسخ -->
+<div class="paste-notification" id="pasteNotification">
+    <div style="font-size: 18px; margin-bottom: 10px;">📋</div>
+    <strong>تم نسخ الصورة إلى الحافظة!</strong>
+    <p style="margin-top: 10px; font-size: 12px;">
+        اضغط Ctrl+V للصق الصورة
+    </p>
+</div>
+
+<!-- إشعار SEB -->
+<div class="seb-notice">
+    <i class="fas fa-shield-alt"></i>
+    Safe Exam Browser - الوضع الآمن نشط | 
+    <span class="security-status">🔒 متصل</span>
+    <span id="sebStatus">جاري الاتصال...</span>
+</div>
+
+<!-- تظليل التقاط الشاشة -->
+<div class="screenshot-effect" id="screenshotEffect"></div>
+
+<!-- شاشة التحميل -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <h3 style="margin-bottom: 15px;">جاري التحضير للاتصال الآمن...</h3>
+    <p style="color: var(--gray); text-align: center; max-width: 500px;">
+        يتم تهيئة المتصفح للعمل مع Safe Exam Browser<br>
+        يرجى الانتظار...
+    </p>
+</div>
+
+<!-- رسائل النظام -->
+<div class="message-box" id="messageBox"></div>
+
+<div class="container">
+<!-- --- باقي المحتوى كما في كودك السابق --- -->
+<!-- الهيدر، البحث، المتصفح، الإحصائيات، الفوتر ... -->
+</div>
+
+<script>
+// --- جميع السكريبتات كما هي مع تعديل أسلوب التقاط الشاشة --- 
+
+async function takeScreenshot() {
+    const effect = document.getElementById('screenshotEffect');
+    effect.style.display = 'block';
+    showMessage('📸 جاري التقاط الشاشة ونسخها للحافظة...', 'info');
+
+    screenshotCount++;
+    document.getElementById('screenshotCount').textContent = screenshotCount;
+
+    setTimeout(() => { effect.style.display = 'none'; }, 500);
+
+    try {
+        const canvas = await html2canvas(document.body, {scale:1, useCORS:true});
+        currentScreenshot = canvas.toDataURL('image/png');
+        await copyImageToClipboard(canvas);
+        logActivity('screenshot', { method: 'html2canvas', count: screenshotCount });
+        showCopySuccess();
+    } catch (err) {
+        console.log('❌ خطأ في التقاط الشاشة:', err);
+        showMessage('⚠️ تعذر التقاط الشاشة. حاول تحديث المتصفح', 'warning');
+    }
+}
+
+async function copyImageToClipboard(canvas) {
+    try {
+        if (navigator.clipboard && navigator.clipboard.write) {
+            const blob = await new Promise(res => canvas.toBlob(res));
+            await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+            return true;
+        } else {
+            showCopyInstructions();
+        }
+    } catch (err) {
+        console.log('❌ خطأ في النسخ:', err);
+        showCopyInstructions();
+    }
+}
+
+// --- باقي الوظائف تبقى كما هي: showCopySuccess, showCopyInstructions, pasteFromClipboard, displayPastedImage ... ---
+
+</script>
+</body>
+</html>
